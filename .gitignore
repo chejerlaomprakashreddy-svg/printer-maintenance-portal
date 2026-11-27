@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local Django development files
+.django-secret
+.venv/
+db.sqlite3
+__pycache__/
