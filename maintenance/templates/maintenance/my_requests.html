@@ -1,28 +1,21 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>My Requests | Printer Maintenance Portal</title>
-</head>
-<body>
-    <main>
-        <h1>My Requests</h1>
-        <p>Signed in as {{ user.username }}</p>
+{% extends "maintenance/base.html" %}
 
-        {% for ticket in tickets %}
-            <article>
-                <h2>Ticket #{{ ticket.pk }} · {{ ticket.printer_id }}</h2>
-                <p>{{ ticket.description }}</p>
-                <p>Status: {{ ticket.get_status_display }}</p>
-            </article>
-        {% empty %}
-            <p>You have no maintenance requests yet.</p>
-        {% endfor %}
+{% block title %}My Requests | Printer Maintenance Portal{% endblock %}
 
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Sign out</button>
-        </form>
-    </main>
-</body>
-</html>
+{% block content %}
+<h1>My Requests</h1>
+
+{% for ticket in tickets %}
+    <article class="panel ticket">
+        <div class="ticket-heading">
+            <h2>{{ ticket.printer_id }} · Ticket #{{ ticket.pk }}</h2>
+            <span class="status">{{ ticket.get_status_display }}</span>
+        </div>
+        <p>{{ ticket.description }}</p>
+    </article>
+{% empty %}
+    <div class="panel">
+        <p>You have no maintenance requests yet.</p>
+    </div>
+{% endfor %}
+{% endblock %}
