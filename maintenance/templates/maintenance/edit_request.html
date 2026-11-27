@@ -1,0 +1,17 @@
+{% extends "maintenance/base.html" %}
+
+{% block title %}Edit Request | Printer Maintenance Portal{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Edit request #{{ ticket.pk }}</h1>
+    <p>Printer: {{ ticket.printer_id }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save changes</button>
+        <a href="{% url 'my_requests' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}
