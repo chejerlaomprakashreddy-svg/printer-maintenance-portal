@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Sign in | Printer Maintenance Portal</title>
+</head>
+<body>
+    <main>
+        <h1>Printer Maintenance Portal</h1>
+        <h2>Sign in</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>

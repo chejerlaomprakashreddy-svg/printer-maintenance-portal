@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>My Requests | Printer Maintenance Portal</title>
+</head>
+<body>
+    <main>
+        <h1>My Requests</h1>
+        <p>Signed in as {{ user.username }}</p>
+
+        {% for ticket in tickets %}
+            <article>
+                <h2>Ticket #{{ ticket.pk }} · {{ ticket.printer_id }}</h2>
+                <p>{{ ticket.description }}</p>
+                <p>Status: {{ ticket.get_status_display }}</p>
+            </article>
+        {% empty %}
+            <p>You have no maintenance requests yet.</p>
+        {% endfor %}
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Sign out</button>
+        </form>
+    </main>
+</body>
+</html>
