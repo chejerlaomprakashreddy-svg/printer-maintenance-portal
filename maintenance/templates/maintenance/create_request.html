@@ -1,0 +1,16 @@
+{% extends "maintenance/base.html" %}
+
+{% block title %}Create Request | Printer Maintenance Portal{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Create Request</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit request</button>
+        <a href="{% url 'my_requests' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>My Requests</h1>
+<p><a href="{% url 'create_request' %}">Create request</a></p>
 
 {% for ticket in tickets %}
     <article class="panel ticket">

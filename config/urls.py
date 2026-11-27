@@ -29,5 +29,6 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(
         next_page="login"
     ), name="logout"),
+    path("requests/new/", views.create_request, name="create_request"),
     path("", views.my_requests, name="my_requests"),
 ]
