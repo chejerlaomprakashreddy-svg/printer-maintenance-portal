@@ -15,8 +15,9 @@
         <p>{{ ticket.description }}</p>
 	{% if ticket.status == "open" %}
     	    <a href="{% url 'edit_request' ticket.pk %}">Edit description</a>
-	{% endif %}
-    </article>
+	    <a href="{% url 'delete_request' ticket.pk %}">Delete request</a>
+	{% endif %}	
+     </article>
 {% empty %}
     <div class="panel">
         <p>You have no maintenance requests yet.</p>

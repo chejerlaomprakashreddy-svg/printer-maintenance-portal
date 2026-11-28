@@ -1,0 +1,17 @@
+{% extends "maintenance/base.html" %}
+
+{% block title %}Delete Request | Printer Maintenance Portal{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Delete request #{{ ticket.pk }}?</h1>
+    <p><strong>{{ ticket.printer_id }}</strong> · {{ ticket.description }}</p>
+    <p>This will permanently delete this request.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Confirm deletion</button>
+        <a href="{% url 'my_requests' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

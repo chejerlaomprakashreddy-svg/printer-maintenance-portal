@@ -54,3 +54,21 @@ def edit_request(request, ticket_id):
         "form": form,
         "ticket": ticket,
     })
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def delete_request(request, ticket_id):
+    deletable_tickets = MaintenanceRequest.objects.filter(
+        pk=ticket_id,
+        reported_by=request.user,
+        status=MaintenanceRequest.Status.OPEN,
+    )
+
+    if request.method == "POST":
+        deleted_count, _ = deletable_tickets.delete()
+        if deleted_count == 0:
+            raise Http404("This request is no longer available to delete.")
+        return redirect("my_requests")
+
+    ticket = get_object_or_404(deletable_tickets)
+    return render(request, "maintenance/delete_request.html", {"ticket": ticket})

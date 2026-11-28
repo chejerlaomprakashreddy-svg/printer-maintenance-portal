@@ -31,5 +31,6 @@ urlpatterns = [
     ), name="logout"),
     path("requests/new/", views.create_request, name="create_request"),
     path("requests/<int:ticket_id>/edit/", views.edit_request, name="edit_request"),
+    path("requests/<int:ticket_id>/delete/", views.delete_request, name="delete_request"),
     path("", views.my_requests, name="my_requests"),
 ]
