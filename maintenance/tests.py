@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
@@ -94,3 +95,84 @@ class DeleteRequestTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.status, MaintenanceRequest.Status.IN_PROGRESS)
+
+class TechnicianWorkflowTests(TestCase):
+    def test_technician_can_start_hold_resume_and_resolve_ticket(self):
+        User = get_user_model()
+        reporter = User.objects.create_user(username="test_reporter")
+        technician = User.objects.create_user(username="test_technician")
+        permission = Permission.objects.get(
+            content_type__app_label="maintenance",
+            content_type__model="maintenancerequest",
+            codename="change_request_status",
+        )
+        technician.user_permissions.add(permission)
+        self.client.force_login(technician)
+
+        ticket = MaintenanceRequest.objects.create(
+            printer_id="PRN-02",
+            description="Duplex unit needs repair.",
+            reported_by=reporter,
+        )
+        queue_url = reverse("technician_queue")
+        ticket_args = {"ticket_id": ticket.pk}
+        self.assertEqual(ticket.status, MaintenanceRequest.Status.OPEN)
+
+        response = self.client.post(reverse("start_work", kwargs=ticket_args))
+        self.assertRedirects(response, queue_url)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, MaintenanceRequest.Status.IN_PROGRESS)
+
+        reason = "Waiting for a replacement duplex unit"
+        response = self.client.post(
+            reverse("put_on_hold", kwargs=ticket_args),
+            {"hold_reason": reason},
+        )
+        self.assertRedirects(response, queue_url)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, MaintenanceRequest.Status.ON_HOLD)
+        self.assertEqual(ticket.hold_reason, reason)
+        self.assertContains(self.client.get(queue_url), reason)
+        response = self.client.post(reverse("resume_work", kwargs=ticket_args))
+        self.assertRedirects(response, queue_url)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, MaintenanceRequest.Status.IN_PROGRESS)
+        self.assertEqual(ticket.hold_reason, "")
+
+        response = self.client.post(reverse("resolve_request", kwargs=ticket_args))
+        self.assertRedirects(response, queue_url)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, MaintenanceRequest.Status.RESOLVED)
+        self.assertNotContains(self.client.get(queue_url), ticket.printer_id)
+
+    def test_employee_cannot_access_queue_or_change_ticket_status(self):
+        employee = get_user_model().objects.create_user(username="test_employee")
+        self.client.force_login(employee)
+
+        response = self.client.get(reverse("technician_queue"))
+        self.assertEqual(response.status_code, 403)
+
+        status = MaintenanceRequest.Status
+        cases = [
+            ("start_work", status.OPEN, "", {}),
+            ("put_on_hold", status.IN_PROGRESS, "", {"hold_reason": "Waiting for parts"}),
+            ("resume_work", status.ON_HOLD, "Waiting for parts", {}),
+            ("resolve_request", status.IN_PROGRESS, "", {}),
+        ]
+
+        for action, initial_status, initial_reason, form_data in cases:
+            with self.subTest(action=action):
+                ticket = MaintenanceRequest.objects.create(
+                    printer_id="PRN-02",
+                    description="Duplex unit needs repair.",
+                    reported_by=employee,
+                    status=initial_status,
+                    hold_reason=initial_reason,
+                )
+                url = reverse(action, kwargs={"ticket_id": ticket.pk})
+                response = self.client.post(url, form_data)
+
+                self.assertEqual(response.status_code, 403)
+                ticket.refresh_from_db()
+                self.assertEqual(ticket.status, initial_status)
+                self.assertEqual(ticket.hold_reason, initial_reason)
