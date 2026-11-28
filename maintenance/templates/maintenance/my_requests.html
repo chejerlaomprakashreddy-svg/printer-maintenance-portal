@@ -13,6 +13,9 @@
             <span class="status">{{ ticket.get_status_display }}</span>
         </div>
         <p>{{ ticket.description }}</p>
+        {% if ticket.status == "on_hold" %}
+            <p><strong>Hold reason:</strong> {{ ticket.hold_reason }}</p>
+        {% endif %}
 	{% if ticket.status == "open" %}
     	    <a href="{% url 'edit_request' ticket.pk %}">Edit description</a>
 	    <a href="{% url 'delete_request' ticket.pk %}">Delete request</a>

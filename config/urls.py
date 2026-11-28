@@ -23,9 +23,7 @@ from maintenance import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("accounts/login/", auth_views.LoginView.as_view(
-        next_page="my_requests"
-    ), name="login"),
+    path("accounts/login/", views.PortalLoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(
         next_page="login"
     ), name="logout"),
@@ -33,4 +31,9 @@ urlpatterns = [
     path("requests/<int:ticket_id>/edit/", views.edit_request, name="edit_request"),
     path("requests/<int:ticket_id>/delete/", views.delete_request, name="delete_request"),
     path("", views.my_requests, name="my_requests"),
+    path("technician/queue/", views.technician_queue, name="technician_queue"),
+    path("technician/requests/<int:ticket_id>/start/", views.start_work, name="start_work"),
+    path("technician/requests/<int:ticket_id>/resolve/", views.resolve_request, name="resolve_request"),
+    path("technician/requests/<int:ticket_id>/hold/", views.put_on_hold, name="put_on_hold"),
+    path("technician/requests/<int:ticket_id>/resume/", views.resume_work, name="resume_work"),
 ]

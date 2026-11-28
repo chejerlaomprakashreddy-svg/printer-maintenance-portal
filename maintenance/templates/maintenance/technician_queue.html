@@ -1,0 +1,46 @@
+{% extends "maintenance/base.html" %}
+
+{% block title %}Technician Queue | Printer Maintenance Portal{% endblock %}
+
+{% block content %}
+<h1>Technician Queue</h1>
+
+{% for ticket in tickets %}
+    <article class="panel ticket">
+        <div class="ticket-heading">
+            <h2>{{ ticket.printer_id }} &middot; Ticket #{{ ticket.pk }}</h2>
+            <span class="status">{{ ticket.get_status_display }}</span>
+        </div>
+        <p>{{ ticket.description }}</p>
+        <div>Reported by: {{ ticket.reported_by.get_username }}</div>
+        {% if ticket.status == "open" %}
+            <form method="post" action="{% url 'start_work' ticket.pk %}">
+                {% csrf_token %}
+                <button type="submit">Start work</button>
+            </form>
+	{% elif ticket.status == "in_progress" %}
+            <form method="post" action="{% url 'resolve_request' ticket.pk %}">
+                {% csrf_token %}
+                <button type="submit">Mark resolved</button>
+            </form>
+            <form method="post" action="{% url 'put_on_hold' ticket.pk %}">
+                {% csrf_token %}
+                <label for="hold-reason-{{ ticket.pk }}">Reason for putting the ticket on hold</label>
+                <input type="text" id="hold-reason-{{ ticket.pk }}"
+                       name="hold_reason" maxlength="250" required>
+                <button type="submit">Put on hold</button>
+            </form>
+        {% elif ticket.status == "on_hold" %}
+            <p><strong>Hold reason:</strong> {{ ticket.hold_reason }}</p>
+            <form method="post" action="{% url 'resume_work' ticket.pk %}">
+                {% csrf_token %}
+                <button type="submit">Resume work</button>
+            </form>
+        {% endif %}
+    </article>
+{% empty %}
+    <div class="panel">
+        <p>No tickets in the technician queue.</p>
+    </div>
+{% endfor %}
+{% endblock %}
