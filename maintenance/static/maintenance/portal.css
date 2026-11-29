@@ -166,3 +166,47 @@ button:hover {
     color: #b42318;
     font-weight: 700;
 }
+
+.action-button {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background-color: #1559a5;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.action-button:hover {
+    background-color: #104780;
+    color: #fff;
+    text-decoration: none;
+}
+
+.action-button.action-delete {
+    background-color: #b42318;
+    color: #fff;
+}
+
+.action-button.action-delete:hover {
+    background-color: #8f1c13;
+}
+
+.action-button.action-cancel {
+    background-color: #fff;
+    border-color: #65758b;
+    color: #24364b;
+}
+
+.action-button.action-cancel:hover {
+    background-color: #e8eef5;
+}
+
+.action-button:focus-visible {
+    outline: 3px solid #1559a5;
+    outline-offset: 3px;
+}

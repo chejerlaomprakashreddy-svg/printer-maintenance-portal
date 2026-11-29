@@ -10,8 +10,8 @@
 
     <form method="post">
         {% csrf_token %}
-        <button type="submit">Confirm deletion</button>
-        <a href="{% url 'my_requests' %}">Cancel</a>
+        <button type="submit" class="action-button action-delete">Confirm deletion</button>
+        <a class="action-button action-cancel" href="{% url 'my_requests' %}">Cancel</a>
     </form>
 </section>
 {% endblock %}

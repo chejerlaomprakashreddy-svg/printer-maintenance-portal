@@ -4,7 +4,7 @@
 
 {% block content %}
 <h1>My Requests</h1>
-<p><a href="{% url 'create_request' %}">Create request</a></p>
+<p><a class="action-button" href="{% url 'create_request' %}">Create request</a></p>
 
 {% for ticket in tickets %}
     <article class="panel ticket">
@@ -17,8 +17,8 @@
             <p><strong>Hold reason:</strong> {{ ticket.hold_reason }}</p>
         {% endif %}
 	{% if ticket.status == "open" %}
-    	    <a href="{% url 'edit_request' ticket.pk %}">Edit description</a>
-	    <a href="{% url 'delete_request' ticket.pk %}">Delete request</a>
+    	    <a class="action-button" href="{% url 'edit_request' ticket.pk %}">Edit description</a>
+	    <a class="action-button action-delete" href="{% url 'delete_request' ticket.pk %}">Delete request</a>
 	{% endif %}	
      </article>
 {% empty %}

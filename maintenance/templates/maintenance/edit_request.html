@@ -11,7 +11,7 @@
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Save changes</button>
-        <a href="{% url 'my_requests' %}">Cancel</a>
+        <a class="action-button action-cancel" href="{% url 'my_requests' %}">Cancel</a>
     </form>
 </section>
 {% endblock %}
