@@ -14,8 +14,7 @@ This is a Django web application for reporting printer issues within a corporate
 | --- | --- |
 | Employee | Creates a request and view their own tickets. While a ticket is in open status, its owner can edit the issue description or confirm deletion. |
 | Technician | View the reported issues queue, start work on a ticket, put it on hold with a reason, resume the work, and mark it as resolved once fix is done. |
-
-
+| Administrator | Uses the Django admin site at `/admin/` to create employee and technician accounts and grant technicians the permissions to process the tickets and update the status. |
 
 Once a technician starts work, the portal blocks employee edits and deletion, even if the employee opened the form while the ticket was still open.
 
