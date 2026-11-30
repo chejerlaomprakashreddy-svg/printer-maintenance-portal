@@ -39,7 +39,26 @@ main {
     color: white;
     font-size: 1.15rem;
     font-weight: 700;
+    margin-right: auto;
     text-decoration: none;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.main-nav a {
+    color: #dbeafe;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.main-nav a:hover {
+    color: #ffffff;
+    text-decoration: underline;
 }
 
 main {
@@ -151,20 +170,27 @@ button:hover {
     color: #982c26;
 }
 
-.header-inner {
-    flex-direction: column;
-    align-items: center;
-}
-
-.brand {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    line-height: 1.2;
-    text-align: center;
-}
-
-.ticket > p {
+.hold-reason {
     color: #b42318;
     font-weight: 700;
+}
+
+@media (max-width: 720px) {
+    .header-inner {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .brand {
+        margin-right: 0;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .main-nav {
+        justify-content: center;
+    }
 }
 
 .action-button {

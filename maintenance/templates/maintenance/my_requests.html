@@ -14,7 +14,7 @@
         </div>
         <p>{{ ticket.description }}</p>
         {% if ticket.status == "on_hold" %}
-            <p><strong>Hold reason:</strong> {{ ticket.hold_reason }}</p>
+            <p class="hold-reason"><strong>Hold reason:</strong> {{ ticket.hold_reason }}</p>
         {% endif %}
 	{% if ticket.status == "open" %}
     	    <a class="action-button" href="{% url 'edit_request' ticket.pk %}">Edit description</a>
