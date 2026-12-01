@@ -2,7 +2,7 @@
 
 ## Overview
 
-A Django web application for reporting printer issues in a corporate office and tracking each request until it is resolved. An employee opens a request with a printer ID and a description of the fault. A technician picks the request from the queue and updates its status as the repair progresses. An administrator manages the user accounts and the technician permission through Django admin.
+This is a Django web application for reporting printer issues in a corporate office and tracking each request until it is resolved. An employee opens a request with a printer ID and a description of the issue. A technician picks the request from the queue and updates its status as the fix for the issue progresses. An administrator manages the user accounts and the technician permission through Django admin.
 
 The portal was built as an individual secure web development project. It uses Django 5.2, SQLite for local storage and server-rendered HTML templates.
 
@@ -17,7 +17,7 @@ The portal was built as an individual secure web development project. It uses Dj
 - Delete an Open ticket after confirming on a separate page.
 - See the hold reason when a technician puts the ticket on hold.
 
-Once a technician starts work, the employee can no longer edit or delete the ticket. A form opened before work started returns 404 on submit and does not change the ticket.
+Once a technician starts work, the employee can no longer edit or delete the ticket. A form opened for editing before work started returns 404 on submit and does not change the ticket description.
 
 ### Technician
 
@@ -27,7 +27,7 @@ Once a technician starts work, the employee can no longer edit or delete the tic
 - Resume an On hold ticket.
 - Mark an In progress ticket as Resolved.
 
-Resolved tickets leave the queue but remain visible to the employee who reported them. Invalid transitions, such as resolving an Open ticket, are rejected.
+Resolved tickets leave the queue but remain visible to the employee who reported them. Invalid status transitions, such as resolving an Open ticket, are rejected.
 
 ### Administrator
 
@@ -40,10 +40,10 @@ Technicians are ordinary users with the custom permission; they are not staff or
 ### Security objectives
 
 - Require authentication for every portal page.
-- Enforce role permissions and ticket ownership on the server, not only in the interface.
+- Enforcement of role permissions and ticket ownership on the server, not only in the interface.
 - Store passwords with Django's salted PBKDF2 hasher and the four configured password validators.
 - Protect session cookies and rotate the session ID at login.
-- Require a CSRF token for every state-changing request and use POST for those actions.
+- Require a CSRF token for every state transition request and use POST for those actions.
 - Validate form input on the server and escape all user-controlled output.
 - Keep production settings separate from local development, with HTTPS, secure cookies and HSTS enabled.
 - Reject invalid ticket state changes rather than allowing arbitrary status updates.
@@ -65,8 +65,8 @@ printer-maintenance-portal/
     ├── admin.py             # Django admin entry point
     ├── tests.py             # seven functional tests
     ├── test_security.py     # ten security regression tests
-    ├── templates/           # login, employee and technician pages
-    └── static/              # portal stylesheet
+    ├── templates/           # login, employee and technician html pages
+    └── static/              # portal css stylesheet
 ```
 
 The `config` package contains the project settings and URL routing. The `maintenance` app contains the domain model, views, forms, templates and tests. Database changes are recorded in `maintenance/migrations/`.
@@ -129,7 +129,7 @@ To reset the local database, stop the server, delete `db.sqlite3`, run `manage.p
 
 ### Employee
 
-Open **My requests** after signing in. Use **Create request** to submit a printer ID and description. While a request is Open, the ticket shows **Edit description** and **Delete request** actions. Deleting opens a confirmation page first. After a technician starts work, those actions disappear. A stale form submitted later returns 404 and leaves the ticket unchanged.
+Open **My requests** after signing in. Use **Create request** to submit a printer ID and description. While a request is Open, the ticket shows **Edit description** and **Delete request** actions. Deleting opens a confirmation page first. After a technician starts work, those actions disappear. Submitting a stale form later returns a 404 error and leaves the ticket unchanged.
 
 ### Technician
 
@@ -157,9 +157,10 @@ Use `/admin/` to create and manage accounts. The employee account needs no extra
 - **Session management:** the session ID rotates at login, cookies are HttpOnly and SameSite=Lax, and the session expires after 30 minutes of inactivity.
 - **SQL injection:** all database access uses the Django ORM. There is no raw SQL, cursor or `.extra()` call.
 - **Cross-site scripting:** templates autoescape user data and no view uses `safe` or `mark_safe`.
-- **State changes:** edit, delete and technician actions use status-filtered updates. A stale form cannot overwrite a ticket after work starts, and invalid transitions are rejected.
+- **State changes:** edit, delete and technician actions use status-filtered updates. A stale form cannot overwrite a ticket after work starts, and invalid status transitions are rejected.
 - **Production configuration:** `config/settings_prod.py` sets `DEBUG=False`, restricts allowed hosts, redirects to HTTPS, marks session and CSRF cookies Secure, and enables HSTS. `manage.py check --deploy --settings=config.settings_prod` reports no issues.
 - **Browser headers:** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin` are set.
+- **Input validation.** When an employee submits a request, the server checks that the printer ID and issue description are present. The printer ID is limited to 50 characters and the description to 2,000 characters.
 
 ## Testing Process
 
@@ -202,18 +203,18 @@ The main manual checks were:
 .\.venv\Scripts\python.exe manage.py check --deploy --settings=config.settings_prod
 ```
 
-This reports no issues. Before the production settings were added, the same check reported six warnings covering HSTS, HTTPS redirect, secure cookies, `DEBUG` and `ALLOWED_HOSTS`.
+This reports no issues. Before the production settings were added, the same check reported six warnings covering HSTS, HTTPS redirect, secure cookies, and `DEBUG` and `ALLOWED_HOSTS`.
 
 ### Known limitations
 
-Login throttling, audit logging and two-factor authentication are not implemented. They are recorded as future work in the report. SQLite is used for the local demo; a production deployment would use PostgreSQL. The admin site remains at the default `/admin/` path and is protected by a password only.
+Login throttling, audit logging, and two-factor authentication are not implemented. They are recorded as future work in the report. SQLite is used for the local demo; a production deployment would use PostgreSQL. The admin site remains at the default `/admin/` path and is protected by a password only.
 
 ## Contributions and References
 
-This is an individual project. I built the request model and workflow, the employee pages, the technician queue, the permission and ownership checks, the templates and styling, the production settings and the tests. Django provides authentication, the ORM, migrations, the admin site, CSRF protection, template escaping and the test client. Bandit was used for static analysis.
+I developed this portal for the Secure Web Development individual project at the National College of Ireland. Project-specific contributions include the maintenance request model and workflow, the employee pages, the technician queue, the permission and ownership checks, the templates and styling, the production settings and the tests. Django provides authentication, the ORM (Object Relational Mapper), migrations, the admin site, CSRF protection, template escaping, and the test client. Bandit was used for static analysis.
 
 - [Django 5.2 documentation](https://docs.djangoproject.com/en/5.2/)
 - [Django 5.2.19 release notes](https://docs.djangoproject.com/en/5.2/releases/5.2.19/)
 - [Bandit documentation](https://bandit.readthedocs.io/)
-- [OWASP Top 10:2021](https://owasp.org/Top10/)
+- [OWASP Top 10:2025](https://top10.owasp.org/2025/)
 - [OWASP Cross-Site Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
