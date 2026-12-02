@@ -183,9 +183,9 @@ Bandit is used for static application security testing:
 .\.venv\Scripts\python.exe -m bandit -r .\maintenance .\config .\manage.py -f txt
 ```
 
-The scan on 29 November 2026 reported zero findings and skipped zero files.
+On 1 December 2026 Bandit 1.9.4 scanned 737 lines of Python and reported two low-severity findings in `maintenance/test_security.py`. Both flagged a hard-coded password used by the automated tests. The scan reported no medium or high-severity findings.
 
-### Manual security checks
+# ## Manual security checks
 
 The main manual checks were:
 
