@@ -185,7 +185,7 @@ Bandit is used for static application security testing:
 
 On 1 December 2026 Bandit 1.9.4 scanned 737 lines of Python and reported two low-severity findings in `maintenance/test_security.py`. Both flagged a hard-coded password used by the automated tests. The scan reported no medium or high-severity findings.
 
-# ## Manual security checks
+### Manual security checks
 
 The main manual checks were:
 
@@ -214,7 +214,7 @@ Login throttling, audit logging, and two-factor authentication are not implement
 I developed this portal for the Secure Web Development individual project at the National College of Ireland. Project-specific contributions include the maintenance request model and workflow, the employee pages, the technician queue, the permission and ownership checks, the templates and styling, the production settings and the tests. Django provides authentication, the ORM (Object Relational Mapper), migrations, the admin site, CSRF protection, template escaping, and the test client. Bandit was used for static analysis.
 
 - [Django 5.2 documentation](https://docs.djangoproject.com/en/5.2/)
-- [Django 5.2.19 release notes](https://docs.djangoproject.com/en/5.2/releases/5.2.19/)
+- [Django 5.2.20 release notes](https://docs.djangoproject.com/en/5.2/releases/5.2.20/)
 - [Bandit documentation](https://bandit.readthedocs.io/)
 - [OWASP Top 10:2025](https://top10.owasp.org/2025/)
 - [OWASP Cross-Site Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
